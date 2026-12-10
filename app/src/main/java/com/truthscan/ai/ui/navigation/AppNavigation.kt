@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +25,7 @@ import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Radar
-import androidx.compose.material.icons.rounded.TravelExplore
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -32,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,7 +64,6 @@ import com.truthscan.ai.ui.screens.ScannerScreen
 import com.truthscan.ai.ui.screens.SettingsScreen
 import com.truthscan.ai.ui.screens.UrlVerifyScreen
 import com.truthscan.ai.ui.theme.LocalGlassPalette
-import com.truthscan.ai.ui.theme.TruthColors
 import com.truthscan.ai.ui.viewmodel.TruthScanViewModel
 
 object Routes {
@@ -87,9 +88,9 @@ private data class BottomTab(val route: String, val label: String, val icon: Ima
 private val mainTabs = listOf(
     BottomTab(Routes.HOME, "Home", Icons.Rounded.Home),
     BottomTab(Routes.SCANNER, "Scan", Icons.Rounded.Radar),
-    BottomTab(Routes.LIVE_SEARCH, "Search", Icons.Rounded.TravelExplore),
+    BottomTab(Routes.LIVE_SEARCH, "Search", Icons.Rounded.Search),
     BottomTab(Routes.FACT_CHECKS, "Debunks", Icons.Rounded.FactCheck),
-    BottomTab(Routes.BOOKMARKS, "Saved", Icons.Rounded.Bookmark)
+    BottomTab(Routes.BOOKMARKS, "Library", Icons.Rounded.Bookmark)
 )
 
 @Composable
@@ -99,7 +100,6 @@ fun TruthScanRoot(viewModel: TruthScanViewModel) {
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: Routes.HOME
 
-    // Automatically open AI News Scanner when external app shares text/URL into TruthScan AI
     LaunchedEffect(state.pendingScanInput) {
         if (state.pendingScanInput.isNotBlank() && currentRoute != Routes.SCANNER) {
             navController.navigate(Routes.SCANNER) { launchSingleTop = true }
@@ -113,7 +113,7 @@ fun TruthScanRoot(viewModel: TruthScanViewModel) {
             containerColor = Color.Transparent,
             bottomBar = {
                 if (showBottomBar) {
-                    GlassBottomBar(
+                    LiquidGlassBottomBar(
                         currentRoute = currentRoute,
                         onSelect = { route ->
                             navController.navigate(route) {
@@ -130,10 +130,10 @@ fun TruthScanRoot(viewModel: TruthScanViewModel) {
                 NavHost(
                     navController = navController,
                     startDestination = Routes.HOME,
-                    enterTransition = { fadeIn(tween(220)) + slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(220)) },
-                    exitTransition = { fadeOut(tween(180)) },
-                    popEnterTransition = { fadeIn(tween(220)) },
-                    popExitTransition = { fadeOut(tween(180)) + slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(220)) }
+                    enterTransition = { fadeIn(tween(200)) + slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(200)) },
+                    exitTransition = { fadeOut(tween(160)) },
+                    popEnterTransition = { fadeIn(tween(200)) },
+                    popExitTransition = { fadeOut(tween(160)) + slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(200)) }
                 ) {
                     composable(Routes.HOME) {
                         HomeScreen(
@@ -305,48 +305,80 @@ fun TruthScanRoot(viewModel: TruthScanViewModel) {
 }
 
 @Composable
-private fun GlassBottomBar(
+private fun LiquidGlassBottomBar(
     currentRoute: String,
     onSelect: (String) -> Unit
 ) {
     val glass = LocalGlassPalette.current
+    val capsuleShape = RoundedCornerShape(50)
+    val rimBrush = Brush.verticalGradient(
+        colors = if (glass.isDark) {
+            listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.08f))
+        } else {
+            listOf(Color.Black.copy(alpha = 0.14f), Color.Black.copy(alpha = 0.05f))
+        }
+    )
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
+                .clip(capsuleShape)
                 .background(glass.navBarFill)
-                .border(
-                    width = 1.dp,
-                    brush = Brush.horizontalGradient(listOf(glass.borderStart, glass.borderEnd)),
-                    shape = RoundedCornerShape(24.dp)
-                )
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
+                .border(width = 1.dp, brush = rimBrush, shape = capsuleShape)
+                .padding(horizontal = 6.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             mainTabs.forEach { tab ->
                 val selected = currentRoute == tab.route
-                val tint = if (selected) TruthColors.CyanHighlight else glass.textSecondary
+                val tint = if (selected) glass.textPrimary else glass.textSecondary
+                val pillShape = RoundedCornerShape(50)
+                val interaction = remember { MutableInteractionSource() }
+
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(if (selected) TruthColors.ElectricBlue.copy(alpha = 0.22f) else Color.Transparent)
-                        .clickable { onSelect(tab.route) }
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                        .weight(1f)
+                        .clip(pillShape)
+                        .background(if (selected) glass.navPillFill else Color.Transparent)
+                        .then(
+                            if (selected) {
+                                Modifier.border(
+                                    width = 0.8.dp,
+                                    brush = Brush.verticalGradient(
+                                        listOf(
+                                            glass.textPrimary.copy(alpha = 0.28f),
+                                            Color.Transparent
+                                        )
+                                    ),
+                                    shape = pillShape
+                                )
+                            } else Modifier
+                        )
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = null,
+                            onClick = { onSelect(tab.route) }
+                        )
+                        .padding(vertical = 8.dp)
                 ) {
-                    Icon(tab.icon, contentDescription = tab.label, tint = tint, modifier = Modifier.size(21.dp))
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = tab.label,
+                        tint = tint,
+                        modifier = Modifier.size(21.dp)
+                    )
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = tab.label,
                         fontSize = 10.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                         color = tint
                     )
                 }

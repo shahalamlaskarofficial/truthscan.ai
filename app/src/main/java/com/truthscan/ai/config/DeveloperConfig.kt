@@ -1,25 +1,25 @@
 package com.truthscan.ai.config
 
 /**
- * Editable Developer Profile Configuration.
- * Replace the bracketed placeholders below directly on GitHub before building your release APK.
+ * Developer Profile Configuration for TRUTHSCAN AI.
  */
 object DeveloperConfig {
-    const val DEVELOPER_NAME = "[YOUR NAME]"
-    const val DEVELOPER_BIO = "[YOUR BIO]"
-    const val PROFILE_PICTURE_URL = "[YOUR IMAGE]"
-    const val DEVELOPER_EMAIL = "[YOUR EMAIL]"
-    const val DEVELOPER_GITHUB = "[YOUR GITHUB]"
-    const val DEVELOPER_WEBSITE = "[YOUR WEBSITE]"
+    const val DEVELOPER_NAME = "Shahalam Laskar"
+    const val DEVELOPER_BIO = "Android Developer & Creator of TRUTHSCAN AI"
+    const val PROFILE_PICTURE_URL = ""
+    const val DEVELOPER_EMAIL = "shahalamlaskar.official@gmail.com"
+    const val DEVELOPER_GITHUB = "https://github.com/shahalamlaskarofficial"
+    const val DEVELOPER_WEBSITE = "https://shahalamlaskar.click"
+    const val DEVELOPER_WEBSITE_DISPLAY = "shahalamlaskar.click"
 
     const val PROJECT_NAME = "TRUTHSCAN AI"
-    const val PROJECT_TAGLINE = "Multi-Source Evidence & Misinformation Verification Intelligence"
+    const val PROJECT_TAGLINE = "Multi-Source Evidence & Misinformation Verification"
     const val PROJECT_VERSION = "1.0.0"
 
     val TECHNOLOGIES = listOf(
         "Kotlin 2.0 + Jetpack Compose (Material 3)",
-        "Custom Glassmorphism Graphics & Compose Canvas Charts",
-        "Coroutines Parallel Multi-Source Engine",
+        "AMOLED Liquid-Glass Interface & Compose Canvas Charts",
+        "Coroutines Parallel Multi-Source Verification Engine",
         "Google ML Kit On-Device Text Recognition (Offline OCR)",
         "Native Android SQLite (History, Bookmarks & API Cache)",
         "OkHttp 4 (Strict HTTPS + Request Throttling)",

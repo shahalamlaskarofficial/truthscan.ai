@@ -32,7 +32,6 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.TravelExplore
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.FilterChip
@@ -51,8 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.font.FontWeight
@@ -64,9 +61,13 @@ import com.truthscan.ai.data.model.VerificationReport
 import com.truthscan.ai.domain.ClaimAnalyzer
 import com.truthscan.ai.ui.components.GlassCard
 import com.truthscan.ai.ui.components.GlowActionButton
+import com.truthscan.ai.ui.components.IconBadge
 import com.truthscan.ai.ui.components.RadarScanIndicator
 import com.truthscan.ai.ui.components.SourceStatusRow
 import com.truthscan.ai.ui.components.VerdictBadge
+import com.truthscan.ai.ui.components.truthChipBorder
+import com.truthscan.ai.ui.components.truthChipColors
+import com.truthscan.ai.ui.components.truthTextFieldColors
 import com.truthscan.ai.ui.navigation.Routes
 import com.truthscan.ai.ui.theme.LocalGlassPalette
 import com.truthscan.ai.ui.theme.TruthColors
@@ -85,57 +86,54 @@ fun HomeScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Futuristic Header
+        // Bold Real-World Header
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Brush.linearGradient(listOf(TruthColors.ElectricBlue, TruthColors.VioletGlow))),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Rounded.Shield, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        Text("TRUTHSCAN AI", style = MaterialTheme.typography.headlineMedium, color = glass.textPrimary)
-                        Text("Evidence Intelligence Engine", fontSize = 12.sp, color = TruthColors.CyanHighlight)
-                    }
+                Column {
+                    Text("TruthScan", style = MaterialTheme.typography.headlineLarge, color = glass.textPrimary)
+                    Text("Multi-source fact intelligence", fontSize = 13.sp, color = glass.textSecondary)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IconButton(onClick = { onNavigate(Routes.HISTORY) }) {
-                        Icon(Icons.Rounded.History, contentDescription = "History", tint = glass.textPrimary)
-                    }
-                    IconButton(onClick = { onNavigate(Routes.DEVELOPER) }) {
-                        Icon(Icons.Rounded.Person, contentDescription = "Developer", tint = glass.textPrimary)
-                    }
-                    IconButton(onClick = { onNavigate(Routes.SETTINGS) }) {
-                        Icon(Icons.Rounded.Settings, contentDescription = "Settings", tint = glass.textPrimary)
-                    }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    IconBadge(
+                        icon = Icons.Rounded.History,
+                        size = 38.dp,
+                        iconSize = 19.dp,
+                        modifier = Modifier.clickable { onNavigate(Routes.HISTORY) }
+                    )
+                    IconBadge(
+                        icon = Icons.Rounded.Person,
+                        size = 38.dp,
+                        iconSize = 19.dp,
+                        modifier = Modifier.clickable { onNavigate(Routes.DEVELOPER) }
+                    )
+                    IconBadge(
+                        icon = Icons.Rounded.Settings,
+                        size = 38.dp,
+                        iconSize = 19.dp,
+                        modifier = Modifier.clickable { onNavigate(Routes.SETTINGS) }
+                    )
                 }
             }
         }
 
         // Quick Verification Bar
         item {
-            GlassCard(accentColor = TruthColors.ElectricBlue) {
-                Text("Instant Fact Verification", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
+            GlassCard {
+                Text("Verify a Claim", style = MaterialTheme.typography.titleLarge, color = glass.textPrimary)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Paste a headline, suspicious forward, or article URL to cross-check across ${state.totalActiveSources} sources.",
+                    "Paste a headline, viral forward, or article link to cross-check across ${state.totalActiveSources} sources.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = glass.textSecondary
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
                     value = quickInput,
                     onValueChange = { quickInput = it },
@@ -143,15 +141,16 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                     maxLines = 3,
                     shape = RoundedCornerShape(14.dp),
+                    colors = truthTextFieldColors(),
                     trailingIcon = {
                         IconButton(onClick = {
                             clipboard.getText()?.text?.let { quickInput = it }
                         }) {
-                            Icon(Icons.Rounded.ContentPaste, contentDescription = "Paste")
+                            Icon(Icons.Rounded.ContentPaste, contentDescription = "Paste", tint = glass.textSecondary)
                         }
                     }
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 if (state.isScanning) {
                     RadarScanIndicator(
                         progressText = state.scanProgressMessage,
@@ -160,7 +159,7 @@ fun HomeScreen(
                     )
                 } else {
                     GlowActionButton(
-                        text = "Verify Across Live Sources",
+                        text = "Verify Now",
                         icon = Icons.Rounded.Radar,
                         enabled = quickInput.trim().length >= 4,
                         onClick = { onQuickVerify(quickInput) },
@@ -170,24 +169,22 @@ fun HomeScreen(
             }
         }
 
-        // 4 Specialized Verification Tools Grid
+        // Specialized Modules Grid (Matches grouped charcoal icon-badge aesthetic)
         item {
-            Text("Verification Modules", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
-            Spacer(Modifier.height(8.dp))
+            Text("Tools", style = MaterialTheme.typography.titleLarge, color = glass.textPrimary)
+            Spacer(Modifier.height(10.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 QuickModuleTile(
                     title = "URL Inspector",
-                    subtitle = "HTTPS & Article Check",
+                    subtitle = "Safety & metadata",
                     icon = Icons.Rounded.Link,
-                    accent = TruthColors.CyanHighlight,
                     onClick = { onNavigate(Routes.URL_VERIFY) },
                     modifier = Modifier.weight(1f)
                 )
                 QuickModuleTile(
-                    title = "Claim & Article",
-                    subtitle = "Full Text Analysis",
+                    title = "Full Article",
+                    subtitle = "Claim extraction",
                     icon = Icons.Rounded.Article,
-                    accent = TruthColors.ElectricBlue,
                     onClick = { onNavigate(Routes.CLAIM_VERIFY) },
                     modifier = Modifier.weight(1f)
                 )
@@ -196,24 +193,22 @@ fun HomeScreen(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 QuickModuleTile(
                     title = "Screenshot OCR",
-                    subtitle = "Offline On-Device Scan",
+                    subtitle = "On-device scan",
                     icon = Icons.Rounded.DocumentScanner,
-                    accent = TruthColors.VioletGlow,
                     onClick = { onNavigate(Routes.OCR) },
                     modifier = Modifier.weight(1f)
                 )
                 QuickModuleTile(
-                    title = "Live Web Search",
-                    subtitle = "India & Global Feeds",
+                    title = "Live Search",
+                    subtitle = "India & global feeds",
                     icon = Icons.Rounded.TravelExplore,
-                    accent = TruthColors.MintAccent,
                     onClick = { onNavigate(Routes.LIVE_SEARCH) },
                     modifier = Modifier.weight(1f)
                 )
             }
         }
 
-        // Telemetry Status Strip
+        // Source Network Status Strip
         item {
             GlassCard(contentPadding = PaddingValues(14.dp)) {
                 Row(
@@ -222,16 +217,16 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Source Network Ready", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = glass.textPrimary)
+                        Text("Network Ready", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = glass.textPrimary)
                         Text(
-                            "${state.totalActiveSources} adapters active • ${state.history.size} saved reports • ${state.cacheEntryCount} cached",
+                            "${state.totalActiveSources} sources active • ${state.history.size} saved • ${state.cacheEntryCount} cached",
                             fontSize = 12.sp,
                             color = glass.textSecondary
                         )
                     }
                     Box(
                         modifier = Modifier
-                            .size(10.dp)
+                            .size(9.dp)
                             .clip(CircleShape)
                             .background(TruthColors.MintAccent)
                     )
@@ -239,7 +234,7 @@ fun HomeScreen(
             }
         }
 
-        // Recent Scans
+        // Recent Verifications
         if (state.history.isNotEmpty()) {
             item {
                 Row(
@@ -247,12 +242,12 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Recent Verifications", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
+                    Text("Recent Checks", style = MaterialTheme.typography.titleLarge, color = glass.textPrimary)
                     Text(
-                        "View All",
+                        "See all",
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TruthColors.CyanHighlight,
+                        fontWeight = FontWeight.Medium,
+                        color = glass.textSecondary,
                         modifier = Modifier.clickable { onNavigate(Routes.HISTORY) }
                     )
                 }
@@ -295,29 +290,20 @@ private fun QuickModuleTile(
     title: String,
     subtitle: String,
     icon: ImageVector,
-    accent: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val glass = LocalGlassPalette.current
     GlassCard(
         modifier = modifier,
-        accentColor = accent,
         onClick = onClick,
         contentPadding = PaddingValues(14.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(accent.copy(alpha = 0.18f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = title, tint = accent, modifier = Modifier.size(20.dp))
-        }
-        Spacer(Modifier.height(10.dp))
-        Text(title, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = glass.textPrimary)
-        Text(subtitle, fontSize = 11.sp, color = glass.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        IconBadge(icon = icon, size = 38.dp, iconSize = 19.dp)
+        Spacer(Modifier.height(12.dp))
+        Text(title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = glass.textPrimary)
+        Spacer(Modifier.height(2.dp))
+        Text(subtitle, fontSize = 12.sp, color = glass.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -346,9 +332,10 @@ fun ScannerScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Text("AI News Scanner", style = MaterialTheme.typography.headlineMedium, color = glass.textPrimary)
+            Text("Scan", style = MaterialTheme.typography.headlineLarge, color = glass.textPrimary)
+            Spacer(Modifier.height(2.dp))
             Text(
-                "Auto-detects URLs, headlines, or full articles and verifies against live independent sources.",
+                "Auto-detects URLs, headlines, or full articles and verifies against independent sources.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = glass.textSecondary
             )
@@ -367,13 +354,14 @@ fun ScannerScreen(
         }
 
         item {
-            GlassCard(accentColor = TruthColors.CyanHighlight) {
+            GlassCard {
                 OutlinedTextField(
                     value = input,
                     onValueChange = { input = it },
-                    label = { Text("Headline, claim, article, or URL") },
-                    modifier = Modifier.fillMaxWidth().height(140.dp),
-                    shape = RoundedCornerShape(14.dp)
+                    placeholder = { Text("Paste headline, claim, article, or URL...") },
+                    modifier = Modifier.fillMaxWidth().height(145.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = truthTextFieldColors()
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(
@@ -384,43 +372,50 @@ fun ScannerScreen(
                         selected = false,
                         onClick = { clipboard.getText()?.text?.let { input = it } },
                         label = { Text("Paste") },
+                        colors = truthChipColors(),
+                        border = truthChipBorder(false),
                         leadingIcon = { Icon(Icons.Rounded.ContentPaste, null, Modifier.size(16.dp)) }
                     )
                     FilterChip(
                         selected = false,
                         onClick = { onNavigate(Routes.OCR) },
-                        label = { Text("Scan Screenshot") },
+                        label = { Text("Screenshot OCR") },
+                        colors = truthChipColors(),
+                        border = truthChipBorder(false),
                         leadingIcon = { Icon(Icons.Rounded.DocumentScanner, null, Modifier.size(16.dp)) }
                     )
                 }
 
-                Spacer(Modifier.height(10.dp))
-                Text("News Scope", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = glass.textSecondary)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(12.dp))
+                Text("News Scope", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = glass.textSecondary)
+                Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RegionScope.entries.forEach { scope ->
+                        val selected = state.selectedRegion == scope
                         FilterChip(
-                            selected = state.selectedRegion == scope,
+                            selected = selected,
                             onClick = { onRegionChange(scope) },
-                            label = { Text(scope.label) }
+                            label = { Text(scope.label) },
+                            colors = truthChipColors(),
+                            border = truthChipBorder(selected)
                         )
                     }
                 }
 
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Gemini Grounded Analysis", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = glass.textPrimary)
-                        Text("Falls back to Local Evidence Engine if unconfigured", fontSize = 11.sp, color = glass.textSecondary)
+                        Text("Gemini Grounded Analysis", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = glass.textPrimary)
+                        Text("Falls back to Local Evidence Engine if unconfigured", fontSize = 12.sp, color = glass.textSecondary)
                     }
                     Switch(checked = state.useAiAnalysis, onCheckedChange = onToggleAi)
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(14.dp))
                 GlowActionButton(
                     text = if (state.isScanning) "Scanning Sources..." else "Run Deep Verification",
                     icon = Icons.Rounded.Radar,
@@ -436,7 +431,7 @@ fun ScannerScreen(
 
         if (state.isScanning || state.liveSourceProgress.isNotEmpty()) {
             item {
-                GlassCard(accentColor = TruthColors.VioletGlow) {
+                GlassCard {
                     if (state.isScanning) {
                         RadarScanIndicator(
                             progressText = state.scanProgressMessage,
@@ -478,24 +473,25 @@ fun UrlVerifyScreen(
                 }
                 Column {
                     Text("URL Verification", style = MaterialTheme.typography.headlineMedium, color = glass.textPrimary)
-                    Text("Link safety audit & article claim extraction", fontSize = 12.sp, color = TruthColors.CyanHighlight)
+                    Text("Link safety audit & article extraction", fontSize = 12.sp, color = glass.textSecondary)
                 }
             }
         }
 
         item {
-            GlassCard(accentColor = TruthColors.CyanHighlight) {
+            GlassCard {
                 OutlinedTextField(
                     value = urlInput,
                     onValueChange = { urlInput = it },
-                    label = { Text("Enter news article URL (https://...)") },
+                    placeholder = { Text("Enter news article URL (https://...)") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    colors = truthTextFieldColors()
                 )
                 Spacer(Modifier.height(12.dp))
                 GlowActionButton(
-                    text = if (state.isExtractingUrl) "Inspecting & Extracting..." else "Inspect URL & Fetch Metadata",
+                    text = if (state.isExtractingUrl) "Inspecting & Extracting..." else "Inspect URL",
                     icon = Icons.Rounded.Security,
                     enabled = !state.isExtractingUrl && urlInput.isNotBlank(),
                     onClick = { onInspectUrl(urlInput) },
@@ -537,8 +533,8 @@ fun UrlVerifyScreen(
 
         state.extractedArticle?.let { article ->
             item {
-                GlassCard(accentColor = TruthColors.ElectricBlue) {
-                    Text(article.siteName.ifBlank { "Extracted Web Page" }, fontSize = 12.sp, color = TruthColors.CyanHighlight, fontWeight = FontWeight.Bold)
+                GlassCard {
+                    Text(article.siteName.ifBlank { "Extracted Web Page" }, fontSize = 12.sp, color = glass.textSecondary, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(4.dp))
                     Text(article.title, style = MaterialTheme.typography.titleLarge, color = glass.textPrimary)
                     if (article.publishedDate.isNotBlank()) {
@@ -588,19 +584,20 @@ fun ClaimVerifyScreen(
                 }
                 Column {
                     Text("Text & Claim Verification", style = MaterialTheme.typography.headlineMedium, color = glass.textPrimary)
-                    Text("Paste complete articles, WhatsApp forwards, or claims", fontSize = 12.sp, color = TruthColors.CyanHighlight)
+                    Text("Paste complete articles, forwards, or claims", fontSize = 12.sp, color = glass.textSecondary)
                 }
             }
         }
 
         item {
-            GlassCard(accentColor = TruthColors.ElectricBlue) {
+            GlassCard {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-                    label = { Text("Paste complete article or suspicious claim") },
+                    placeholder = { Text("Paste complete article or suspicious claim...") },
                     modifier = Modifier.fillMaxWidth().height(190.dp),
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    colors = truthTextFieldColors()
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -611,10 +608,13 @@ fun ClaimVerifyScreen(
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RegionScope.entries.forEach { scope ->
+                        val selected = state.selectedRegion == scope
                         FilterChip(
-                            selected = state.selectedRegion == scope,
+                            selected = selected,
                             onClick = { onRegionChange(scope) },
-                            label = { Text(scope.label) }
+                            label = { Text(scope.label) },
+                            colors = truthChipColors(),
+                            border = truthChipBorder(selected)
                         )
                     }
                 }
@@ -634,13 +634,13 @@ fun ClaimVerifyScreen(
 
         if (preview != null) {
             item {
-                GlassCard(accentColor = TruthColors.VioletGlow) {
-                    Text("Live Claim Extraction Preview", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
-                    Spacer(Modifier.height(6.dp))
-                    Text("Central Claim:", fontSize = 11.sp, color = TruthColors.CyanHighlight, fontWeight = FontWeight.Bold)
+                GlassCard {
+                    Text("Claim Extraction Preview", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Central Claim", fontSize = 11.sp, color = glass.textSecondary, fontWeight = FontWeight.SemiBold)
                     Text(preview.centralClaim, style = MaterialTheme.typography.bodyMedium, color = glass.textPrimary)
                     Spacer(Modifier.height(8.dp))
-                    Text("Extracted Keywords:", fontSize = 11.sp, color = TruthColors.CyanHighlight, fontWeight = FontWeight.Bold)
+                    Text("Extracted Keywords", fontSize = 11.sp, color = glass.textSecondary, fontWeight = FontWeight.SemiBold)
                     Text(preview.keywords.joinToString("  •  "), fontSize = 12.sp, color = glass.textSecondary)
                 }
             }

@@ -82,7 +82,6 @@ fun ResultScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Top Action Bar
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -93,14 +92,14 @@ fun ResultScreen(
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = glass.textPrimary)
                     }
-                    Text("Verification Briefing", style = MaterialTheme.typography.titleLarge, color = glass.textPrimary)
+                    Text("Report", style = MaterialTheme.typography.titleLarge, color = glass.textPrimary)
                 }
                 Row {
                     IconButton(onClick = { onToggleBookmark(report.id) }) {
                         Icon(
                             imageVector = if (report.isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
                             contentDescription = "Bookmark",
-                            tint = if (report.isBookmarked) TruthColors.CyanHighlight else glass.textPrimary
+                            tint = glass.textPrimary
                         )
                     }
                     IconButton(onClick = { shareReport(context, report) }) {
@@ -113,7 +112,7 @@ fun ResultScreen(
             }
         }
 
-        // Hero Verdict + Separate Confidence Gauge Card
+        // Hero Verdict + Separate Confidence Gauge
         item {
             GlassCard(accentColor = verdictColor) {
                 Text(
@@ -132,8 +131,8 @@ fun ResultScreen(
                         Spacer(Modifier.height(8.dp))
                         Text(report.verdict.shortDesc, style = MaterialTheme.typography.bodyMedium, color = glass.textSecondary)
                         Spacer(Modifier.height(8.dp))
-                        Text("Engine: ${report.analysisEngine}", fontSize = 11.sp, color = TruthColors.CyanHighlight, fontWeight = FontWeight.SemiBold)
-                        Text("Verified: $formattedTime", fontSize = 11.sp, color = glass.textSecondary)
+                        Text(report.analysisEngine, fontSize = 11.sp, color = glass.textPrimary, fontWeight = FontWeight.Medium)
+                        Text("Verified $formattedTime", fontSize = 11.sp, color = glass.textSecondary)
                     }
                     Spacer(Modifier.width(12.dp))
                     CredibilityArcChart(
@@ -149,9 +148,9 @@ fun ResultScreen(
                     factChecks = report.factCheckReferences.size,
                     related = report.relatedNews.size
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(14.dp))
                 GlowActionButton(
-                    text = "Open Side-by-Side Evidence Comparison",
+                    text = "Compare Evidence Side-by-Side",
                     icon = Icons.Rounded.CompareArrows,
                     onClick = onOpenComparison,
                     modifier = Modifier.fillMaxWidth()
@@ -159,10 +158,10 @@ fun ResultScreen(
             }
         }
 
-        // Explanation & Misleading Context
+        // Explanation & Context
         item {
-            GlassCard(accentColor = TruthColors.ElectricBlue) {
-                Text("Evidence-Based Explanation", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
+            GlassCard {
+                Text("Evidence Summary", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
                 Spacer(Modifier.height(6.dp))
                 Text(report.explanation, style = MaterialTheme.typography.bodyLarge, color = glass.textPrimary)
                 if (report.misleadingContext.isNotBlank()) {
@@ -176,58 +175,53 @@ fun ResultScreen(
             }
         }
 
-        // Fact-Check References
         if (report.factCheckReferences.isNotEmpty()) {
             item {
-                Text("Fact-Check References (${report.factCheckReferences.size})", style = MaterialTheme.typography.titleMedium, color = TruthColors.VioletGlow)
+                Text("Fact-Check References (${report.factCheckReferences.size})", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
             }
             items(report.factCheckReferences, key = { "fc_${it.id}" }) { item ->
                 EvidenceItemCard(item = item, accentColor = TruthColors.VioletGlow)
             }
         }
 
-        // Supporting Evidence
         if (report.supportingEvidence.isNotEmpty()) {
             item {
-                Text("Supporting Evidence (${report.supportingEvidence.size})", style = MaterialTheme.typography.titleMedium, color = TruthColors.MintAccent)
+                Text("Supporting Evidence (${report.supportingEvidence.size})", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
             }
             items(report.supportingEvidence, key = { "sup_${it.id}" }) { item ->
                 EvidenceItemCard(item = item, accentColor = TruthColors.MintAccent)
             }
         }
 
-        // Contradicting Evidence
         if (report.contradictingEvidence.isNotEmpty()) {
             item {
-                Text("Contradicting Evidence (${report.contradictingEvidence.size})", style = MaterialTheme.typography.titleMedium, color = TruthColors.CrimsonFalse)
+                Text("Contradicting Evidence (${report.contradictingEvidence.size})", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
             }
             items(report.contradictingEvidence, key = { "con_${it.id}" }) { item ->
                 EvidenceItemCard(item = item, accentColor = TruthColors.CrimsonFalse)
             }
         }
 
-        // Related News
         if (report.relatedNews.isNotEmpty()) {
             item {
-                Text("Related Coverage & Reference (${report.relatedNews.size})", style = MaterialTheme.typography.titleMedium, color = TruthColors.ElectricBlue)
+                Text("Related Coverage (${report.relatedNews.size})", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
             }
             items(report.relatedNews, key = { "rel_${it.id}" }) { item ->
-                EvidenceItemCard(item = item, accentColor = TruthColors.ElectricBlue)
+                EvidenceItemCard(item = item, accentColor = TruthColors.SlateNeutral)
             }
         }
 
-        // Sources Checked vs Sources Unavailable
         item {
             GlassCard {
-                Text("Sources Checked (${report.sourcesChecked.size})", style = MaterialTheme.typography.titleMedium, color = TruthColors.MintAccent)
+                Text("Sources Checked (${report.sourcesChecked.size})", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
                 Spacer(Modifier.height(6.dp))
                 report.sourcesChecked.forEach { SourceStatusRow(it) }
 
                 if (report.sourcesUnavailable.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
-                    HorizontalDivider(color = glass.textSecondary.copy(alpha = 0.2f))
+                    HorizontalDivider(color = glass.borderStart)
                     Spacer(Modifier.height(10.dp))
-                    Text("Sources Unavailable / Unconfigured (${report.sourcesUnavailable.size})", style = MaterialTheme.typography.titleMedium, color = TruthColors.AmberWarn)
+                    Text("Sources Unavailable (${report.sourcesUnavailable.size})", style = MaterialTheme.typography.titleMedium, color = glass.textSecondary)
                     Spacer(Modifier.height(6.dp))
                     report.sourcesUnavailable.forEach { SourceStatusRow(it) }
                 }
@@ -254,7 +248,7 @@ fun ComparisonScreen(
                 }
                 Column {
                     Text("Evidence Comparison", style = MaterialTheme.typography.headlineMedium, color = glass.textPrimary)
-                    Text("Cross-source alignment & date verification", fontSize = 12.sp, color = TruthColors.CyanHighlight)
+                    Text("Cross-source alignment & dates", fontSize = 12.sp, color = glass.textSecondary)
                 }
             }
         }
@@ -264,7 +258,6 @@ fun ComparisonScreen(
             return@LazyColumn
         }
 
-        // Source Category Breakdown
         item {
             val all = report.allEvidence
             val apiCount = all.count { it.sourceCategory == SourceCategory.PUBLIC_API || it.sourceCategory == SourceCategory.KEYED_API }
@@ -272,8 +265,8 @@ fun ComparisonScreen(
             val fcCount = all.count { it.sourceCategory == SourceCategory.FACT_CHECK_FEED }
             val dates = all.mapNotNull { it.publishedDate.takeIf { d -> d.isNotBlank() } }.distinct().take(6)
 
-            GlassCard(accentColor = TruthColors.CyanHighlight) {
-                Text("Independent Source Matrix", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
+            GlassCard {
+                Text("Source Matrix", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
                 Spacer(Modifier.height(8.dp))
                 EvidenceBalanceBar(
                     supporting = report.supportingEvidence.size,
@@ -282,22 +275,21 @@ fun ComparisonScreen(
                     related = report.relatedNews.size
                 )
                 Spacer(Modifier.height(10.dp))
-                Text("Source Channels: APIs ($apiCount) • Public RSS ($rssCount) • Fact-Checkers ($fcCount)", fontSize = 12.sp, color = glass.textPrimary)
+                Text("Channels: APIs ($apiCount) • RSS ($rssCount) • Fact-Checkers ($fcCount)", fontSize = 12.sp, color = glass.textPrimary)
                 if (dates.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
-                    Text("Publication Dates Found: ${dates.joinToString(" | ")}", fontSize = 12.sp, color = glass.textSecondary)
+                    Text("Dates found: ${dates.joinToString(" | ")}", fontSize = 12.sp, color = glass.textSecondary)
                 }
             }
         }
 
-        // Side-by-side Supporting vs Contradicting
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 GlassCard(modifier = Modifier.weight(1f), accentColor = TruthColors.MintAccent, contentPadding = PaddingValues(12.dp)) {
-                    Text("Supporting (${report.supportingEvidence.size})", fontWeight = FontWeight.Bold, color = TruthColors.MintAccent, fontSize = 13.sp)
+                    Text("Supporting (${report.supportingEvidence.size})", fontWeight = FontWeight.SemiBold, color = TruthColors.MintAccent, fontSize = 13.sp)
                     Spacer(Modifier.height(6.dp))
                     if (report.supportingEvidence.isEmpty()) {
                         Text("None retrieved", fontSize = 12.sp, color = glass.textSecondary)
@@ -308,7 +300,7 @@ fun ComparisonScreen(
                     }
                 }
                 GlassCard(modifier = Modifier.weight(1f), accentColor = TruthColors.CrimsonFalse, contentPadding = PaddingValues(12.dp)) {
-                    Text("Contradicting (${report.contradictingEvidence.size})", fontWeight = FontWeight.Bold, color = TruthColors.CrimsonFalse, fontSize = 13.sp)
+                    Text("Contradicting (${report.contradictingEvidence.size})", fontWeight = FontWeight.SemiBold, color = TruthColors.CrimsonFalse, fontSize = 13.sp)
                     Spacer(Modifier.height(6.dp))
                     if (report.contradictingEvidence.isEmpty()) {
                         Text("None retrieved", fontSize = 12.sp, color = glass.textSecondary)
@@ -321,12 +313,11 @@ fun ComparisonScreen(
             }
         }
 
-        // All distinct sources timeline list
         item {
             Text("All Retrieved Sources (${report.allEvidence.size})", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
         }
         items(report.allEvidence, key = { "cmp_${it.id}" }) { item ->
-            EvidenceItemCard(item = item, accentColor = TruthColors.ElectricBlue)
+            EvidenceItemCard(item = item)
         }
     }
 }

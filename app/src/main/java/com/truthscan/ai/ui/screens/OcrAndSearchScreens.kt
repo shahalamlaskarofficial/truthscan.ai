@@ -53,6 +53,9 @@ import com.truthscan.ai.ui.components.EvidenceItemCard
 import com.truthscan.ai.ui.components.GlassCard
 import com.truthscan.ai.ui.components.GlowActionButton
 import com.truthscan.ai.ui.components.RadarScanIndicator
+import com.truthscan.ai.ui.components.truthChipBorder
+import com.truthscan.ai.ui.components.truthChipColors
+import com.truthscan.ai.ui.components.truthTextFieldColors
 import com.truthscan.ai.ui.theme.LocalGlassPalette
 import com.truthscan.ai.ui.theme.TruthColors
 import com.truthscan.ai.ui.viewmodel.TruthScanUiState
@@ -81,22 +84,22 @@ fun OcrScreen(
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = glass.textPrimary)
                 }
                 Column {
-                    Text("Screenshot OCR Scanner", style = MaterialTheme.typography.headlineMedium, color = glass.textPrimary)
-                    Text("100% On-Device ML Kit • Zero storage permissions", fontSize = 12.sp, color = TruthColors.CyanHighlight)
+                    Text("Screenshot OCR", style = MaterialTheme.typography.headlineMedium, color = glass.textPrimary)
+                    Text("On-device ML Kit • Zero storage permissions", fontSize = 12.sp, color = glass.textSecondary)
                 }
             }
         }
 
         item {
-            GlassCard(accentColor = TruthColors.VioletGlow) {
+            GlassCard {
                 Text(
                     "Select a screenshot of a news headline, social media post, or forwarded graphic. Text extraction runs privately on your phone.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = glass.textSecondary
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(14.dp))
                 GlowActionButton(
-                    text = if (state.isRunningOcr) "Extracting Text..." else "Pick Screenshot From Gallery",
+                    text = if (state.isRunningOcr) "Extracting Text..." else "Pick Screenshot",
                     icon = Icons.Rounded.DocumentScanner,
                     enabled = !state.isRunningOcr,
                     onClick = {
@@ -105,7 +108,7 @@ fun OcrScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (state.ocrImageUri != null) {
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(14.dp))
                     AsyncImage(
                         model = state.ocrImageUri,
                         contentDescription = "Selected screenshot",
@@ -133,14 +136,15 @@ fun OcrScreen(
 
         if (state.ocrExtractedText.isNotBlank()) {
             item {
-                GlassCard(accentColor = TruthColors.ElectricBlue) {
-                    Text("Extracted Text (Editable)", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
+                GlassCard {
+                    Text("Extracted Text", style = MaterialTheme.typography.titleMedium, color = glass.textPrimary)
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = state.ocrExtractedText,
                         onValueChange = onTextEdited,
                         modifier = Modifier.fillMaxWidth().height(160.dp),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(14.dp),
+                        colors = truthTextFieldColors()
                     )
                     Spacer(Modifier.height(12.dp))
                     if (state.isScanning) {
@@ -175,43 +179,44 @@ fun LiveSearchScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text("Live Multi-Source Search", style = MaterialTheme.typography.headlineMedium, color = glass.textPrimary)
+            Text("Search", style = MaterialTheme.typography.headlineLarge, color = glass.textPrimary)
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text("Search breaking news, claims...") },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                colors = truthTextFieldColors(),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RegionScope.entries.forEach { scope ->
+                    val selected = state.selectedRegion == scope
+                    FilterChip(
+                        selected = selected,
+                        onClick = { onRegionChange(scope) },
+                        label = { Text(scope.label) },
+                        colors = truthChipColors(),
+                        border = truthChipBorder(selected)
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            GlowActionButton(
+                text = if (state.isSearching) "Searching Live Sources..." else "Search Live Sources",
+                icon = Icons.Rounded.Search,
+                enabled = !state.isSearching && query.trim().length >= 2,
+                onClick = { onSearch(query) },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(6.dp))
             Text(
-                "Cross-searches active news APIs, public RSS feeds, and reference graphs (not the entire web).",
-                style = MaterialTheme.typography.bodyMedium,
+                "Cross-searches active news APIs, RSS feeds, and reference graphs (not the entire web).",
+                fontSize = 11.sp,
                 color = glass.textSecondary
             )
-        }
-
-        item {
-            GlassCard(accentColor = TruthColors.MintAccent) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = { Text("Search breaking news or claims...") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RegionScope.entries.forEach { scope ->
-                        FilterChip(
-                            selected = state.selectedRegion == scope,
-                            onClick = { onRegionChange(scope) },
-                            label = { Text(scope.label) }
-                        )
-                    }
-                }
-                Spacer(Modifier.height(10.dp))
-                GlowActionButton(
-                    text = if (state.isSearching) "Searching Live Sources..." else "Search Breaking News",
-                    icon = Icons.Rounded.Search,
-                    enabled = !state.isSearching && query.trim().length >= 2,
-                    onClick = { onSearch(query) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
         }
 
         if (state.isSearching) {
@@ -221,7 +226,7 @@ fun LiveSearchScreen(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    CircularProgressIndicator(color = TruthColors.CyanHighlight, modifier = Modifier.size(26.dp))
+                    CircularProgressIndicator(color = glass.textPrimary, strokeWidth = 2.5.dp, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(12.dp))
                     Text("Querying Indian & international sources...", color = glass.textPrimary)
                 }
@@ -232,10 +237,10 @@ fun LiveSearchScreen(
             item {
                 val responded = state.searchStatuses.count { it.state == SourceState.RESPONDED }
                 Text(
-                    text = "${state.searchResults.size} articles returned from $responded active sources",
+                    text = "${state.searchResults.size} articles from $responded active sources",
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TruthColors.CyanHighlight
+                    fontWeight = FontWeight.Medium,
+                    color = glass.textSecondary
                 )
             }
         }
@@ -243,7 +248,6 @@ fun LiveSearchScreen(
         items(state.searchResults, key = { it.id }) { item ->
             EvidenceItemCard(
                 item = item,
-                accentColor = TruthColors.ElectricBlue,
                 onVerifyClick = onVerifyStory
             )
         }
@@ -280,11 +284,11 @@ fun FactCheckExplorerScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Fact-Check Explorer", style = MaterialTheme.typography.headlineMedium, color = glass.textPrimary)
-                    Text("Live public debunks from Alt News, BOOM Live & Factly", fontSize = 12.sp, color = TruthColors.CyanHighlight)
+                    Text("Fact-Checks", style = MaterialTheme.typography.headlineLarge, color = glass.textPrimary)
+                    Text("Alt News, BOOM Live & Factly", fontSize = 13.sp, color = glass.textSecondary)
                 }
                 IconButton(onClick = onRefresh) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh", tint = TruthColors.CyanHighlight)
+                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh", tint = glass.textPrimary)
                 }
             }
         }
@@ -294,9 +298,10 @@ fun FactCheckExplorerScreen(
                 value = filterQuery,
                 onValueChange = { filterQuery = it },
                 placeholder = { Text("Filter debunks by topic or outlet...") },
-                leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                leadingIcon = { Icon(Icons.Rounded.Search, null, tint = glass.textSecondary) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
+                colors = truthTextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -308,7 +313,7 @@ fun FactCheckExplorerScreen(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    CircularProgressIndicator(color = TruthColors.VioletGlow, modifier = Modifier.size(26.dp))
+                    CircularProgressIndicator(color = glass.textPrimary, strokeWidth = 2.5.dp, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(12.dp))
                     Text("Fetching latest fact-checks...", color = glass.textPrimary)
                 }

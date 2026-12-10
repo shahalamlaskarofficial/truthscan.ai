@@ -40,10 +40,14 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -77,44 +81,13 @@ fun GlassScaffoldBackground(
     content: @Composable BoxScope.() -> Unit
 ) {
     val glass = LocalGlassPalette.current
+    // Pure AMOLED black in dark mode (clean off-white in light mode) — crisp, real-world production surface
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(glass.bgTop, glass.bgBottom)))
-    ) {
-        // Ambient futuristic radial glow orbs (hardware-accelerated, zero jank)
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val orbAlpha = if (glass.isDark) 0.20f else 0.12f
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(TruthColors.ElectricBlue.copy(alpha = orbAlpha), Color.Transparent),
-                    center = Offset(size.width * 0.15f, size.height * 0.10f),
-                    radius = size.width * 0.72f
-                ),
-                radius = size.width * 0.72f,
-                center = Offset(size.width * 0.15f, size.height * 0.10f)
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(TruthColors.VioletGlow.copy(alpha = orbAlpha), Color.Transparent),
-                    center = Offset(size.width * 0.90f, size.height * 0.35f),
-                    radius = size.width * 0.65f
-                ),
-                radius = size.width * 0.65f,
-                center = Offset(size.width * 0.90f, size.height * 0.35f)
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(TruthColors.CyanHighlight.copy(alpha = orbAlpha * 0.65f), Color.Transparent),
-                    center = Offset(size.width * 0.25f, size.height * 0.88f),
-                    radius = size.width * 0.58f
-                ),
-                radius = size.width * 0.58f,
-                center = Offset(size.width * 0.25f, size.height * 0.88f)
-            )
-        }
-        content()
-    }
+            .background(glass.bgTop),
+        content = content
+    )
 }
 
 @Composable
@@ -128,9 +101,13 @@ fun GlassCard(
 ) {
     val glass = LocalGlassPalette.current
     val shape = RoundedCornerShape(cornerRadius)
-    val borderBrush = Brush.linearGradient(
-        colors = if (accentColor != null) {
-            listOf(accentColor.copy(alpha = 0.75f), accentColor.copy(alpha = 0.18f))
+    val useSemanticTint = accentColor != null &&
+        accentColor != TruthColors.ElectricBlue &&
+        accentColor != TruthColors.CyanHighlight
+
+    val borderBrush = Brush.verticalGradient(
+        colors = if (useSemanticTint) {
+            listOf(accentColor!!.copy(alpha = 0.42f), glass.borderEnd)
         } else {
             listOf(glass.borderStart, glass.borderEnd)
         }
@@ -141,19 +118,37 @@ fun GlassCard(
     Column(
         modifier = modifier
             .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        glass.cardFill,
-                        glass.cardFill.copy(alpha = if (glass.isDark) 0.52f else 0.78f)
-                    )
-                )
-            )
-            .border(width = 1.dp, brush = borderBrush, shape = shape)
+            .background(glass.cardFill)
+            .border(width = 0.9.dp, brush = borderBrush, shape = shape)
             .then(clickMod)
             .padding(contentPadding),
         content = content
     )
+}
+
+@Composable
+fun IconBadge(
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    tint: Color? = null,
+    size: Dp = 40.dp,
+    iconSize: Dp = 20.dp
+) {
+    val glass = LocalGlassPalette.current
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(glass.iconBadgeFill),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint ?: glass.textPrimary,
+            modifier = Modifier.size(iconSize)
+        )
+    }
 }
 
 @Composable
@@ -164,47 +159,65 @@ fun GlowActionButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val glass = LocalGlassPalette.current
+    val shape = RoundedCornerShape(50)
     Button(
         onClick = onClick,
         enabled = enabled,
         shape = shape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
-            disabledContainerColor = Color.Transparent
+            containerColor = glass.ctaBackground,
+            contentColor = glass.ctaContent,
+            disabledContainerColor = glass.elevatedFill,
+            disabledContentColor = glass.textSecondary
         ),
-        contentPadding = PaddingValues(0.dp),
-        modifier = modifier.height(52.dp)
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+        modifier = modifier.height(50.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    brush = if (enabled) {
-                        Brush.horizontalGradient(listOf(TruthColors.ElectricBlue, TruthColors.VioletGlow))
-                    } else {
-                        Brush.horizontalGradient(listOf(Color.Gray.copy(0.35f), Color.Gray.copy(0.25f)))
-                    },
-                    shape = shape
-                )
-                .border(
-                    width = 1.dp,
-                    color = TruthColors.CyanHighlight.copy(alpha = if (enabled) 0.5f else 0.1f),
-                    shape = shape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            ) {
-                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(19.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(text, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-            }
-        }
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     }
+}
+
+@Composable
+fun truthTextFieldColors(): TextFieldColors {
+    val glass = LocalGlassPalette.current
+    return OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = glass.elevatedFill,
+        unfocusedContainerColor = glass.elevatedFill,
+        focusedBorderColor = glass.textPrimary,
+        unfocusedBorderColor = glass.borderStart,
+        focusedTextColor = glass.textPrimary,
+        unfocusedTextColor = glass.textPrimary,
+        focusedPlaceholderColor = glass.textSecondary,
+        unfocusedPlaceholderColor = glass.textSecondary,
+        focusedLabelColor = glass.textPrimary,
+        unfocusedLabelColor = glass.textSecondary,
+        cursorColor = glass.textPrimary
+    )
+}
+
+@Composable
+fun truthChipColors(): SelectableChipColors {
+    val glass = LocalGlassPalette.current
+    return FilterChipDefaults.filterChipColors(
+        containerColor = glass.elevatedFill,
+        labelColor = glass.textSecondary,
+        iconColor = glass.textSecondary,
+        selectedContainerColor = if (glass.isDark) Color(0xFF28282D) else Color(0xFFE5E5EA),
+        selectedLabelColor = glass.textPrimary,
+        selectedLeadingIconColor = glass.textPrimary
+    )
+}
+
+@Composable
+fun truthChipBorder(selected: Boolean): BorderStroke {
+    val glass = LocalGlassPalette.current
+    return BorderStroke(
+        width = if (selected) 1.dp else 0.8.dp,
+        color = if (selected) glass.textPrimary.copy(alpha = 0.85f) else glass.borderStart
+    )
 }
 
 @Composable
@@ -213,26 +226,26 @@ fun VerdictBadge(verdict: Verdict, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(50),
-        color = color.copy(alpha = 0.16f),
-        border = BorderStroke(1.2.dp, color.copy(alpha = 0.75f))
+        color = color.copy(alpha = 0.14f),
+        border = BorderStroke(1.dp, color.copy(alpha = 0.45f))
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(8.dp)
+                    .size(7.dp)
                     .clip(CircleShape)
                     .background(color)
             )
-            Spacer(Modifier.width(7.dp))
+            Spacer(Modifier.width(6.dp))
             Text(
                 text = verdict.label,
                 color = color,
                 fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 0.8.sp
+                fontSize = 11.sp,
+                letterSpacing = 0.6.sp
             )
         }
     }
@@ -250,13 +263,13 @@ fun RadarScanIndicator(
     val angle by infinite.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing)),
+        animationSpec = infiniteRepeatable(tween(2000, easing = LinearEasing)),
         label = "sweep"
     )
     val pulse by infinite.animateFloat(
-        initialValue = 0.35f,
+        initialValue = 0.4f,
         targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(tween(1400), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(1300), RepeatMode.Reverse),
         label = "pulse"
     )
 
@@ -264,52 +277,50 @@ fun RadarScanIndicator(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(modifier = Modifier.size(148.dp), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.size(132.dp), contentAlignment = Alignment.Center) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val center = Offset(size.width / 2f, size.height / 2f)
                 val r = size.minDimension / 2f - 8f
 
                 listOf(1f, 0.72f, 0.44f).forEach { factor ->
                     drawCircle(
-                        color = TruthColors.CyanHighlight.copy(alpha = 0.22f),
+                        color = glass.textPrimary.copy(alpha = 0.12f),
                         radius = r * factor,
                         center = center,
-                        style = Stroke(width = 1.4.dp.toPx())
+                        style = Stroke(width = 1.dp.toPx())
                     )
                 }
 
-                // Rotating sweep arc
                 drawArc(
                     brush = Brush.sweepGradient(
                         listOf(
                             Color.Transparent,
-                            TruthColors.ElectricBlue.copy(alpha = 0.45f),
-                            TruthColors.CyanHighlight.copy(alpha = 0.85f)
+                            glass.textPrimary.copy(alpha = 0.25f),
+                            glass.textPrimary.copy(alpha = 0.9f)
                         )
                     ),
                     startAngle = angle,
-                    sweepAngle = 110f,
+                    sweepAngle = 100f,
                     useCenter = false,
                     topLeft = Offset(center.x - r, center.y - r),
                     size = Size(r * 2, r * 2),
-                    style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
+                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
                 )
 
-                // Orbiting telemetry dot
-                val rad = Math.toRadians(angle.toDouble() + 110.0)
+                val rad = Math.toRadians(angle.toDouble() + 100.0)
                 val dotX = center.x + (r * 0.72f) * cos(rad).toFloat()
                 val dotY = center.y + (r * 0.72f) * sin(rad).toFloat()
                 drawCircle(
                     color = TruthColors.MintAccent.copy(alpha = pulse),
-                    radius = 5.dp.toPx(),
+                    radius = 4.dp.toPx(),
                     center = Offset(dotX, dotY)
                 )
             }
             Icon(
                 imageVector = Icons.Rounded.Shield,
                 contentDescription = null,
-                tint = TruthColors.CyanHighlight,
-                modifier = Modifier.size(34.dp)
+                tint = glass.textPrimary,
+                modifier = Modifier.size(30.dp)
             )
         }
         Spacer(Modifier.height(10.dp))
@@ -322,7 +333,7 @@ fun RadarScanIndicator(
         Text(
             text = "Sources checked: $completedCount / $totalCount",
             style = MaterialTheme.typography.bodyMedium,
-            color = TruthColors.CyanHighlight
+            color = glass.textSecondary
         )
     }
 }
@@ -337,17 +348,17 @@ fun CredibilityArcChart(
     val glass = LocalGlassPalette.current
     val animatedSweep by animateFloatAsState(
         targetValue = (confidenceScore.coerceIn(0, 100) / 100f) * 240f,
-        animationSpec = tween(durationMillis = 850),
+        animationSpec = tween(durationMillis = 800),
         label = "confidenceSweep"
     )
 
-    Box(modifier = modifier.size(118.dp), contentAlignment = Alignment.Center) {
+    Box(modifier = modifier.size(114.dp), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val stroke = 10.dp.toPx()
+            val stroke = 9.dp.toPx()
             val inset = stroke / 2f + 4f
             val arcSize = Size(size.width - inset * 2, size.height - inset * 2)
             drawArc(
-                color = glass.textSecondary.copy(alpha = 0.22f),
+                color = glass.textSecondary.copy(alpha = 0.2f),
                 startAngle = 150f,
                 sweepAngle = 240f,
                 useCenter = false,
@@ -356,7 +367,7 @@ fun CredibilityArcChart(
                 style = Stroke(width = stroke, cap = StrokeCap.Round)
             )
             drawArc(
-                brush = Brush.sweepGradient(listOf(TruthColors.ElectricBlue, accentColor, TruthColors.CyanHighlight)),
+                color = accentColor,
                 startAngle = 150f,
                 sweepAngle = animatedSweep,
                 useCenter = false,
@@ -368,15 +379,15 @@ fun CredibilityArcChart(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "$confidenceScore%",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontSize = 23.sp,
+                fontWeight = FontWeight.Bold,
                 color = glass.textPrimary
             )
             Text(
                 text = "CONFIDENCE",
                 fontSize = 9.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.8.sp,
                 color = glass.textSecondary
             )
             Text(
@@ -403,9 +414,9 @@ fun EvidenceBalanceBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(10.dp)
+                .height(8.dp)
                 .clip(RoundedCornerShape(50))
-                .background(glass.textSecondary.copy(alpha = 0.16f))
+                .background(glass.elevatedFill)
         ) {
             if (supporting > 0) {
                 Box(Modifier.weight(supporting.toFloat() / total).fillMaxSize().background(TruthColors.MintAccent))
@@ -417,7 +428,7 @@ fun EvidenceBalanceBar(
                 Box(Modifier.weight(contradicting.toFloat() / total).fillMaxSize().background(TruthColors.CrimsonFalse))
             }
             if (related > 0) {
-                Box(Modifier.weight(related.toFloat() / total).fillMaxSize().background(TruthColors.ElectricBlue))
+                Box(Modifier.weight(related.toFloat() / total).fillMaxSize().background(TruthColors.SlateNeutral))
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -428,7 +439,7 @@ fun EvidenceBalanceBar(
             LegendDot("Support ($supporting)", TruthColors.MintAccent)
             LegendDot("Fact-Check ($factChecks)", TruthColors.VioletGlow)
             LegendDot("Contra ($contradicting)", TruthColors.CrimsonFalse)
-            LegendDot("Related ($related)", TruthColors.ElectricBlue)
+            LegendDot("Related ($related)", TruthColors.SlateNeutral)
         }
     }
 }
@@ -446,15 +457,15 @@ private fun LegendDot(label: String, color: Color) {
 @Composable
 fun EvidenceItemCard(
     item: EvidenceItem,
-    accentColor: Color = TruthColors.ElectricBlue,
+    accentColor: Color = TruthColors.SlateNeutral,
     onVerifyClick: ((EvidenceItem) -> Unit)? = null
 ) {
     val glass = LocalGlassPalette.current
     val context = LocalContext.current
 
     GlassCard(
-        cornerRadius = 16.dp,
-        accentColor = accentColor.copy(alpha = 0.55f),
+        cornerRadius = 18.dp,
+        accentColor = null,
         contentPadding = PaddingValues(14.dp),
         onClick = { openExternalUrl(context, item.url) }
     ) {
@@ -466,8 +477,8 @@ fun EvidenceItemCard(
             Text(
                 text = "${item.sourceName}  •  ${item.sourceCategory.displayName}",
                 fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = TruthColors.CyanHighlight,
+                fontWeight = FontWeight.Medium,
+                color = glass.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -479,7 +490,7 @@ fun EvidenceItemCard(
                 modifier = Modifier.size(15.dp)
             )
         }
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
             text = item.title,
             style = MaterialTheme.typography.titleMedium,
@@ -497,7 +508,7 @@ fun EvidenceItemCard(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -506,15 +517,16 @@ fun EvidenceItemCard(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (item.factCheckRating.isNotBlank()) {
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = accentColor.copy(alpha = 0.16f)
+                        shape = RoundedCornerShape(50),
+                        color = accentColor.copy(alpha = 0.14f),
+                        border = BorderStroke(0.8.dp, accentColor.copy(alpha = 0.35f))
                     ) {
                         Text(
                             text = item.factCheckRating,
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = accentColor,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
                         )
                     }
                 }
@@ -527,16 +539,19 @@ fun EvidenceItemCard(
                 }
             }
             if (onVerifyClick != null) {
-                Text(
-                    text = "Verify Claim",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TruthColors.ElectricBlue,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { onVerifyClick(item) }
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                )
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = glass.ctaBackground,
+                    modifier = Modifier.clickable { onVerifyClick(item) }
+                ) {
+                    Text(
+                        text = "Verify",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = glass.ctaContent,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                    )
+                }
             }
         }
     }
@@ -547,7 +562,7 @@ fun SourceStatusRow(status: SourceExecutionStatus) {
     val glass = LocalGlassPalette.current
     val (color, icon, label) = when (status.state) {
         SourceState.RESPONDED -> Triple(TruthColors.MintAccent, Icons.Rounded.CheckCircle, "${status.itemCount} hits • ${status.latencyMs}ms")
-        SourceState.NO_MATCH -> Triple(TruthColors.CyanHighlight, Icons.Rounded.CheckCircle, "Checked (0 hits)")
+        SourceState.NO_MATCH -> Triple(glass.textSecondary, Icons.Rounded.CheckCircle, "Checked (0 hits)")
         SourceState.UNCONFIGURED -> Triple(TruthColors.AmberWarn, Icons.Rounded.WarningAmber, status.detail.ifBlank { "Needs Gateway" })
         SourceState.RATE_LIMITED -> Triple(TruthColors.OrangePartial, Icons.Rounded.HourglassTop, "Rate Limited")
         SourceState.UNAVAILABLE -> Triple(TruthColors.CrimsonFalse, Icons.Rounded.ErrorOutline, status.detail.ifBlank { "Unavailable" })
@@ -556,21 +571,21 @@ fun SourceStatusRow(status: SourceExecutionStatus) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 5.dp),
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(status.sourceName, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = glass.textPrimary)
             Text(status.category.displayName, fontSize = 11.sp, color = glass.textSecondary)
         }
-        Text(label, fontSize = 11.sp, color = color, fontWeight = FontWeight.SemiBold)
+        Text(label, fontSize = 11.sp, color = color, fontWeight = FontWeight.Medium)
     }
 }
 
 fun openExternalUrl(context: Context, url: String) {
-    if (!url.startsWith("https://", ignoreCase = true) && !url.startsWith("http://", ignoreCase = true)) return
+    if (!url.startsWith("https://", ignoreCase = true) && !url.startsWith("http://", ignoreCase = true) && !url.startsWith("mailto:", ignoreCase = true)) return
     runCatching {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
