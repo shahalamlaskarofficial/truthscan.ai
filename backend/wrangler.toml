@@ -1,0 +1,10 @@
+name = "truthscan-ai-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Configure secrets via Cloudflare Dashboard or CLI (NEVER commit real keys):
+# wrangler secret put GEMINI_API_KEY
+# wrangler secret put GOOGLE_FACT_CHECK_KEY
+# wrangler secret put CURRENTS_API_KEY
+# wrangler secret put NEWSDATA_API_KEY
+# wrangler secret put GUARDIAN_API_KEY
