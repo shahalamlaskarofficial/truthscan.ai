@@ -14,29 +14,48 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Apply UI Update Patch if Present
+        run: |
+          if [ -f TRUTHSCAN-UI-UPDATE.zip ]; then
+            unzip -o TRUTHSCAN-UI-UPDATE.zip
+            rm -f TRUTHSCAN-UI-UPDATE.zip
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Apply AMOLED liquid-glass UI and developer profile update"
+            git push
+          fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+
       - name: Run Unit Tests
         env:
           WORKER_BASE_URL: ${{ secrets.WORKER_BASE_URL }}
         run: gradle testDebugUnitTest --stacktrace
+
       - name: Build Debug & Release APKs
         env:
           WORKER_BASE_URL: ${{ secrets.WORKER_BASE_URL }}
         run: gradle assembleDebug assembleRelease --stacktrace
+
       - uses: actions/upload-artifact@v4
         with:
           name: TruthScanAI-Release-APK
           path: app/build/outputs/apk/release/app-release.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: TruthScanAI-Debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
       - if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
