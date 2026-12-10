@@ -1,0 +1,24 @@
+name: Unpack TruthScan AI
+on:
+  push:
+    paths:
+      - '.github/workflows/unpack.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project files
+        run: |
+          unzip -o TRUTHSCAN-AI.zip -x ".github/workflows/*"
+          rm -f TRUTHSCAN-AI.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack TruthScan AI source files"
+          git push
